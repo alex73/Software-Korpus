@@ -60,21 +60,19 @@ public class Ctf2Parquet {
         }
 
         System.out.println("Read " + f);
-        try (Writer wr = Files.newBufferedWriter(Path.of(f.toString() + ".paragraphs.json"))) {
-            try (ZipInputStream zip = new ZipInputStream(Files.newInputStream(f))) {
-                ZipEntry zipEntry = null;
-                while ((zipEntry = zip.getNextEntry()) != null) {
-                    if (!zipEntry.getName().endsWith(".ctf")) {
-                        throw new Exception("Wrong file name: " + f + "!" + zipEntry.getName());
-                    }
-
-                    process(subcorpus, zip.readAllBytes());
-                    if (buffer.size() > BLOCK_SIZE_LINES) {
-                        flush();
-                    }
+        try (ZipInputStream zip = new ZipInputStream(Files.newInputStream(f))) {
+            ZipEntry zipEntry = null;
+            while ((zipEntry = zip.getNextEntry()) != null) {
+                if (!zipEntry.getName().endsWith(".ctf")) {
+                    throw new Exception("Wrong file name: " + f + "!" + zipEntry.getName());
                 }
-                flush();
+
+                process(subcorpus, zip.readAllBytes());
+                if (buffer.size() > BLOCK_SIZE_LINES) {
+                    flush();
+                }
             }
+            flush();
         }
     }
 
